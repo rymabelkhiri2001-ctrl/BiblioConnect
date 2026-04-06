@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}BiblioConnect — Accueil{% endblock %}
+
+{% block body %}
+<div style="max-width: 800px; margin: 50px auto; padding: 30px; text-align: center;">
+    
+    <h1>📚 Bienvenue sur BiblioConnect</h1>
+    <p style="font-size: 18px; color: #666; margin: 20px 0;">
+        La plateforme moderne de gestion de bibliothèque
+    </p>
+
+    <div style="display: flex; gap: 20px; margin-top: 40px; justify-content: center;">
+        <a href="{{ path('app_register') }}" style="padding: 15px 30px; background: #4f46e5; color: white; border-radius: 8px; text-decoration: none; font-size: 16px;">
+            Créer un compte
+        </a>
+        <a href="{{ path('app_login') }}" style="padding: 15px 30px; background: #059669; color: white; border-radius: 8px; text-decoration: none; font-size: 16px;">
+            Se connecter
+        </a>
+    </div>
+
+</div>
+{% endblock %}

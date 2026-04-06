@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Réservations — BiblioConnect{% endblock %}
+
+{% block body %}
+<div style="max-width: 1000px; margin: 30px auto; padding: 20px;">
+
+    <h1>📊 Gestion des réservations</h1>
+
+    {% for message in app.flashes('success') %}
+        <div style="background: #d1fae5; padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #065f46;">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <thead>
+            <tr style="background: #4f46e5; color: white;">
+                <th style="padding: 12px; text-align: left;">Utilisateur</th>
+                <th style="padding: 12px; text-align: left;">Livre</th>
+                <th style="padding: 12px; text-align: left;">Date</th>
+                <th style="padding: 12px; text-align: left;">Statut</th>
+                <th style="padding: 12px; text-align: left;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 12px;">{{ reservation.utilisateur.prenom }} {{ reservation.utilisateur.nom }}</td>
+                <td style="padding: 12px;">{{ reservation.livre.titre }}</td>
+                <td style="padding: 12px;">{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                <td style="padding: 12px;">
+                    {% if reservation.statut == 'en_attente' %}
+                        <span style="background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 4px;">⏳ En attente</span>
+                    {% elseif reservation.statut == 'confirmee' %}
+                        <span style="background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 4px;">✅ Confirmée</span>
+                    {% else %}
+                        <span style="background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px;">❌ Annulée</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    <form method="POST" action="{{ path('app_admin_reservation_statut', {'id': reservation.id}) }}" style="display: flex; gap: 5px;">
+                        <select name="statut" style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="en_attente" {% if reservation.statut == 'en_attente' %}selected{% endif %}>En attente</option>
+                            <option value="confirmee" {% if reservation.statut == 'confirmee' %}selected{% endif %}>Confirmée</option>
+                            <option value="annulee" {% if reservation.statut == 'annulee' %}selected{% endif %}>Annulée</option>
+                        </select>
+                        <button type="submit" style="padding: 5px 10px; background: #4f46e5; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Changer
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5" style="padding: 20px; text-align: center; color: #666;">Aucune réservation</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('app_admin_dashboard') }}" style="color: #4f46e5;">← Retour au dashboard</a>
+    </div>
+
+</div>
+{% endblock %}

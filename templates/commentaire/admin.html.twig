@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modération Commentaires — BiblioConnect{% endblock %}
+
+{% block body %}
+<div style="max-width: 900px; margin: 30px auto; padding: 20px;">
+
+    <h1>💬 Modération des commentaires</h1>
+
+    {% for message in app.flashes('success') %}
+        <div style="background: #d1fae5; padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #065f46;">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% if commentaires is empty %}
+        <p style="color: #666;">Aucun commentaire pour le moment.</p>
+    {% else %}
+        {% for commentaire in commentaires %}
+        <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <div>
+                    <strong>{{ commentaire.utilisateur.prenom }} {{ commentaire.utilisateur.nom }}</strong>
+                    sur <em>{{ commentaire.livre.titre }}</em>
+                </div>
+                <span style="color: #999;">{{ commentaire.dateCommentaire|date('d/m/Y') }}</span>
+            </div>
+            <div style="margin-bottom: 8px;">
+                {% for i in 1..commentaire.note %}⭐{% endfor %}
+            </div>
+            <p>{{ commentaire.contenu }}</p>
+            <div style="margin-top: 10px;">
+                {% if commentaire.isModere %}
+                    <span style="background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px;">❌ Modéré</span>
+                {% else %}
+                    <span style="background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 4px;">✅ Visible</span>
+                {% endif %}
+                <form method="POST" action="{{ path('app_commentaire_delete', {'id': commentaire.id}) }}" style="display: inline; margin-left: 10px;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ commentaire.id) }}">
+                    <button type="submit" style="padding: 5px 10px; background: #dc2626; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        🗑️ Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('app_admin_dashboard') }}" style="color: #4f46e5;">← Retour au dashboard admin</a>
+    </div>
+
+</div>
+{% endblock %}

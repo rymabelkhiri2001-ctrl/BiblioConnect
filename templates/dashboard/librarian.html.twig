@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Bibliothécaire — BiblioConnect{% endblock %}
+
+{% block body %}
+<div style="max-width: 800px; margin: 50px auto; padding: 30px;">
+    <h1>📖 Espace Bibliothécaire</h1>
+    <p>Bienvenue {{ app.user.prenom }} {{ app.user.nom }} !</p>
+
+    <div style="display: flex; gap: 20px; margin-top: 30px;">
+        <a href="#" style="padding: 20px; background: #4f46e5; color: white; border-radius: 10px; text-decoration: none; flex: 1; text-align: center;">
+            📚 Gérer le catalogue
+        </a>
+        <a href="#" style="padding: 20px; background: #059669; color: white; border-radius: 10px; text-decoration: none; flex: 1; text-align: center;">
+            📅 Historique réservations
+        </a>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="{{ path('app_logout') }}" style="color: red;">Se déconnecter</a>
+    </div>
+</div>
+{% endblock %}

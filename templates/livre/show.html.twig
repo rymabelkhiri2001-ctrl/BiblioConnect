@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ livre.titre }} — BiblioConnect{% endblock %}
+
+{% block body %}
+<div style="max-width: 800px; margin: 30px auto; padding: 20px;">
+
+    {% for message in app.flashes('success') %}
+        <div style="background: #d1fae5; padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #065f46;">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div style="background: #fee2e2; padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #991b1b;">
+            ❌ {{ message }}
+        </div>
+    {% endfor %}
+
+    <div style="display: flex; gap: 30px;">
+        
+        <!-- Image -->
+        <div style="flex: 1;">
+            {% if livre.image %}
+                <img src="{{ livre.image }}" alt="{{ livre.titre }}" style="width: 100%; border-radius: 10px;">
+            {% else %}
+                <div style="width: 100%; height: 300px; background: #e5e7eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 60px;">
+                    📚
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Détails -->
+        <div style="flex: 2;">
+            <h1>{{ livre.titre }}</h1>
+            
+            <p><strong>Auteur :</strong> {{ livre.auteur ? livre.auteur.prenom ~ ' ' ~ livre.auteur.nom : '-' }}</p>
+            <p><strong>Catégorie :</strong> {{ livre.categorie ? livre.categorie.nom : '-' }}</p>
+            <p><strong>Langue :</strong> {{ livre.langue ? livre.langue.nom : '-' }}</p>
+            <p><strong>Description :</strong> {{ livre.description ?? '-' }}</p>
+            <p><strong>Ajouté le :</strong> {{ livre.dateAjout ? livre.dateAjout|date('d/m/Y') : '-' }}</p>
+
+            <!-- Stock -->
+            {% if livre.stock > 0 %}
+                <p style="color: green;"><strong>✅ Disponible ({{ livre.stock }} exemplaire(s))</strong></p>
+            {% else %}
+                <p style="color: red;"><strong>❌ Indisponible</strong></p>
+            {% endif %}
+
+            <!-- Boutons actions -->
+            <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                
+                {% if is_granted('ROLE_USER') and livre.stock > 0 %}
+                    <form method="POST" action="{{ path('app_reservation_new', {'id': livre.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('reserve' ~ livre.id) }}">
+                        <button type="submit" style="padding: 10px 20px; background: #059669; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            📅 Réserver
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if is_granted('ROLE_USER') %}
+                    <form method="POST" action="{{ path('app_favori_add', {'id': livre.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('favori' ~ livre.id) }}">
+                        <button type="submit" style="padding: 10px 20px; background: #dc2626; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            ❤️ Favoris
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_LIBRARIAN') %}
+                    <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" style="padding: 10px 20px; background: #4f46e5; color: white; border-radius: 5px; text-decoration: none;">
+                        ✏️ Modifier
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+<!-- Commentaires -->
+    <div style="margin-top: 40px;">
+        <h2>💬 Commentaires</h2>
+
+        {% if is_granted('ROLE_USER') %}
+        <form method="POST" action="{{ path('app_commentaire_add', {'id': livre.id}) }}" style="margin-bottom: 30px; background: #f9fafb; padding: 20px; border-radius: 10px;">
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Votre note :</label>
+                <div style="display: flex; gap: 10px;">
+                    {% for i in 1..5 %}
+                        <label style="cursor: pointer;">
+                            <input type="radio" name="note" value="{{ i }}" {% if i == 5 %}checked{% endif %} style="display: none;">
+                            <span class="star" style="font-size: 30px;">⭐</span>
+                            {{ i }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Votre commentaire :</label>
+                <textarea name="contenu" rows="4" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;"
+                    placeholder="Partagez votre avis sur ce livre..."></textarea>
+            </div>
+
+            <button type="submit" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                Publier le commentaire
+            </button>
+        </form>
+        {% endif %}
+
+        <!-- Liste des commentaires -->
+        {% for commentaire in livre.commentaires %}
+            {% if not commentaire.isModere %}
+            <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <strong>{{ commentaire.utilisateur.prenom }} {{ commentaire.utilisateur.nom }}</strong>
+                    <span style="color: #999;">{{ commentaire.dateCommentaire|date('d/m/Y') }}</span>
+                </div>
+                <div style="margin-bottom: 8px;">
+                    {% for i in 1..commentaire.note %}⭐{% endfor %}
+                </div>
+                <p>{{ commentaire.contenu }}</p>
+            </div>
+            {% endif %}
+        {% else %}
+            <p style="color: #666;">Aucun commentaire pour ce livre.</p>
+        {% endfor %}
+    </div>
+    <div style="margin-top: 30px;">
+        <a href="{{ path('app_livre_index') }}" style="color: #4f46e5;">← Retour au catalogue</a>
+    </div>
+
+</div>
+{% endblock %}
